@@ -12,4 +12,7 @@ export interface Ornament {
   createdAtIso?: string;
 }
 
-export interface NewWish { displayName?: string; handle?: string; wish: string; ornamentType: OrnamentType; }
+export interface NewWish {
+  wish: string;
+  ornamentType: OrnamentType;
+}

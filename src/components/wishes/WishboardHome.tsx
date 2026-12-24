@@ -7,6 +7,7 @@ import { CommunityWishCard } from './CommunityWishCard'
 import { categoryForOrnamentType, wishCategories, type WishCategory } from '../../lib/data'
 import { useOrnaments } from '../../hooks/useOrnaments'
 import { useWishSupports } from '../../hooks/useWishSupports'
+import { useCommunityActivity } from '../../hooks/useCommunityActivity'
 import type { NewWish, Ornament, OrnamentType } from '../../types'
 
 type SortOption = 'newest' | 'oldest' | 'most-liked'
@@ -29,6 +30,7 @@ export default function WishboardHome() {
   const [composerOpen, setComposerOpen] = useState(false)
   const [activeCategory, setActiveCategory] = useState<WishCategory | 'All'>('All')
   const [sortBy, setSortBy] = useState<SortOption>('newest')
+  const { activity, loading: activityLoading } = useCommunityActivity()
 
   const {
     ornaments,
@@ -131,26 +133,64 @@ export default function WishboardHome() {
   }, [loading, ornaments])
 
   const handleAddWish = () => {
-    if (window.matchMedia('(max-width: 820px)').matches) {
+    const isMobile = window.matchMedia('(max-width: 820px)').matches
+
+    if (isMobile) {
       setComposerOpen(true)
       return
     }
 
-    document
-      .getElementById('wish-composer')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    const composer = document.getElementById('wish-composer')
+    const textarea = composer?.querySelector('textarea')
+
+    if (!composer || !textarea) return
+
+    composer.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    })
+
+    window.setTimeout(() => {
+      textarea.focus({ preventScroll: true })
+    }, 350)
   }
+
 
   return (
     <div id="top" className="wishboard-shell">
       <Navbar onAdd={handleAddWish} />
 
-      <main>
-        <section className="wishboard-hero">
-          <div className="wishboard-container wishboard-hero-grid">
-            <div className="wishboard-hero-copy">
-              <p className="wishboard-kicker">2027 EDITION</p>
-              <h1>What's your big wish for 2027?</h1>
+<main>
+  {/* HERO */}
+  <section className="wishboard-hero">
+    <div className="wishboard-container wishboard-hero-grid">
+      <div className="wishboard-hero-copy">
+        {/* HERO META + COMMUNITY ACTIVITY */}
+        <div className="wishboard-hero-meta">
+          <span className="wishboard-hero-edition">2027 EDITION</span>
+
+          <div className="wishboard-activity-inner">
+            <span>
+              {activityLoading ? '...' : activity.visitors.toLocaleString()} visitors
+            </span>
+            <i>·</i>
+            <span>
+              {activityLoading ? '...' : activity.wishes.toLocaleString()} wishes made
+            </span>
+            <i>·</i>
+            <span>
+              {activityLoading ? '...' : activity.lastHour.toLocaleString()} wishes in the last hour
+            </span>
+          </div>
+        </div>
+
+        {/* Keep your existing h1 and paragraph below this */}
+               <h1>
+                 <span className="hero-title-line">What's your big</span>
+                 <span className="hero-title-line">
+                   wish for <span className="hero-title-accent">2027?</span>
+                 </span>
+               </h1>
               <p className="wishboard-lede">
                 Build something. Learn something. Make something happen.
               </p>
@@ -167,108 +207,136 @@ export default function WishboardHome() {
           </div>
         </section>
 
+
+
+{/* TRENDING */}
+{trendingWishes.length > 0 && (
+  <section className="wishboard-trending">
+    <div className="wishboard-container">
+      <div className="wishboard-trending-heading">
+        <div>
+          <p className="wishboard-kicker">
+            <TrendingUp size={14} />
+            TRENDING NOW
+          </p>
+          <h2>Community favourites</h2>
+        </div>
+        <span>TOP 3 · ALL TIME</span>
+      </div>
+
+      <div className="wishboard-trending-grid">
+        {trendingWishes.map((ornament, index) => {
+          const isSupported = supportedIds.has(ornament.id)
+          const isSupporting = supportingIds.has(ornament.id)
+
+          return (
+            <article
+              key={ornament.id}
+              className="wishboard-trending-card"
+            >
+              <div className="wishboard-trending-card-top">
+                <span>0{index + 1}</span>
+                <span>{categoryForOrnamentType[ornament.type]}</span>
+              </div>
+
+              <button
+                type="button"
+                className="wishboard-trending-open"
+                onClick={() => setSelected(ornament)}
+              >
+                {ornament.wish}
+              </button>
+
+              <div className="wishboard-trending-card-bottom">
+                <span>Anonymous</span>
+
+                <button
+                  type="button"
+                  className={`wishboard-support-button ${isSupported ? 'is-supported' : ''}`}
+                  onClick={() => void supportWish(ornament.id)}
+                  disabled={isSupporting}
+                  aria-pressed={isSupported}
+                  aria-label={isSupported ? 'Unlike wish' : 'Like wish'}
+                >
+                  <Heart
+                    size={15}
+                    fill={isSupported ? 'currentColor' : 'none'}
+                  />
+                  {counts[ornament.id] ?? 0}
+                </button>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+    </div>
+  </section>
+)}
+
+        {/* COMMUNITY WALL */}
         <section id="community" className="wishboard-community">
-          {trendingWishes.length > 0 && (
-            <section className="wishboard-trending">
-              <div className="wishboard-container">
-                <div className="wishboard-trending-heading">
-                  <div>
-                    <p className="wishboard-kicker">
-                      <TrendingUp size={14} />
-                      TRENDING NOW
-                    </p>
-                    <h2>Wishes the community is rooting for.</h2>
-                  </div>
-                  <span>TOP 3 · ALL TIME</span>
+          <div className="wishboard-container">
+            <div className="wishboard-community-top">
+              <div className="wishboard-section-heading">
+                <div>
+                  <p className="wishboard-kicker">THE WALL</p>
+                  <h2>Community wishes</h2>
                 </div>
 
-                <div className="wishboard-trending-grid">
-                  {trendingWishes.map((ornament, index) => (
+                <p className="wishboard-live">
+                  <span />
+                  Live from the community · {loading ? 'syncing' : `${stats.total} wishes`}
+                </p>
+              </div>
+
+              <div className="wishboard-toolbar">
+                <div className="wishboard-filters" aria-label="Filter community wishes">
+                  <span>Filter</span>
+
+                  {(['All', ...wishCategories] as const).map((category) => (
                     <button
+                      key={category}
                       type="button"
-                      key={ornament.id}
-                      className="wishboard-trending-card"
-                      onClick={() => setSelected(ornament)}
+                      className={activeCategory === category ? 'is-active' : ''}
+                      aria-pressed={activeCategory === category}
+                      onClick={() => setActiveCategory(category)}
                     >
-                      <div className="wishboard-trending-card-top">
-                        <span>0{index + 1}</span>
-                        <span>{categoryForOrnamentType[ornament.type]}</span>
-                      </div>
-
-                      <p>{ornament.wish}</p>
-
-                      <div className="wishboard-trending-card-bottom">
-                        <span>Anonymous</span>
-                        <span>
-                          <Heart size={15} fill="currentColor" />
-                          {counts[ornament.id] ?? 0}
-                        </span>
-                      </div>
+                      {category}
                     </button>
                   ))}
                 </div>
+
+                <div className="wishboard-sort" aria-label="Sort community wishes">
+                  <span>Sort</span>
+
+                  <button
+                    type="button"
+                    className={sortBy === 'newest' ? 'active' : ''}
+                    aria-pressed={sortBy === 'newest'}
+                    onClick={() => setSortBy('newest')}
+                  >
+                    Newest
+                  </button>
+
+                  <button
+                    type="button"
+                    className={sortBy === 'most-liked' ? 'active' : ''}
+                    aria-pressed={sortBy === 'most-liked'}
+                    onClick={() => setSortBy('most-liked')}
+                  >
+                    Most liked
+                  </button>
+
+                  <button
+                    type="button"
+                    className={sortBy === 'oldest' ? 'active' : ''}
+                    aria-pressed={sortBy === 'oldest'}
+                    onClick={() => setSortBy('oldest')}
+                  >
+                    Oldest
+                  </button>
+                </div>
               </div>
-            </section>
-          )}
-
-          <div className="wishboard-container">
-            <div className="wishboard-filters" aria-label="Filter community wishes">
-              <span>Filter</span>
-
-              {(['All', ...wishCategories] as const).map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  className={activeCategory === category ? 'is-active' : ''}
-                  aria-pressed={activeCategory === category}
-                  onClick={() => setActiveCategory(category)}
-                >
-                  {category}
-                </button>
-              ))}
-            </div>
-
-            <div className="wishboard-section-heading">
-              <div>
-                <p className="wishboard-kicker">THE WALL</p>
-                <h2>Community wishes</h2>
-              </div>
-
-              <p className="wishboard-live">
-                <span />
-                Live from the community · {loading ? 'syncing' : `${stats.total} wishes`}
-              </p>
-            </div>
-
-            <div className="wishboard-sort" aria-label="Sort community wishes">
-              <span>Sort by</span>
-
-              <button
-                type="button"
-                className={sortBy === 'newest' ? 'active' : ''}
-                aria-pressed={sortBy === 'newest'}
-                onClick={() => setSortBy('newest')}
-              >
-                Newest
-              </button>
-
-              <button
-                type="button"
-                className={sortBy === 'most-liked' ? 'active' : ''}
-                aria-pressed={sortBy === 'most-liked'}
-                onClick={() => setSortBy('most-liked')}
-              >
-                Most liked
-              </button>
-
-              <button
-                type="button"
-                className={sortBy === 'oldest' ? 'active' : ''}
-                aria-pressed={sortBy === 'oldest'}
-                onClick={() => setSortBy('oldest')}
-              >
-                Oldest
-              </button>
             </div>
 
             {loading ? (

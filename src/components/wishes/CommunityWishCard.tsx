@@ -27,7 +27,7 @@ export function CommunityWishCard({
 
   const wishUrl = `${window.location.origin}${window.location.pathname}#wish-${ornament.id}`
 
-  const shareText = `A community wish for 2027:\n\n"${ornament.wish}"\n\nWhat's your wish? Add it anonymously on DevClaus.`
+  const shareText = `Someone's wish for 2027:\n\n"${ornament.wish}"\n\nWhat's your wish for 2027? Share it anonymously on DevClaus.`
 
   const shareUrl = `https://twitter.com/intent/tweet?${new URLSearchParams({
     text: shareText,

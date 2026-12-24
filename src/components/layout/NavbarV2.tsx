@@ -48,6 +48,17 @@ export function NavbarV2({ onAdd }: { onAdd: () => void }) {
             Community
           </a>
 
+        <a
+          href="https://x.com/prkxh"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="wishboard-follow-link"
+          onClick={close}
+        >
+          Follow 𝕏 @prkxh
+          <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+
           <button
             type="button"
             className="wishboard-nav-cta"
@@ -72,4 +83,3 @@ export function NavbarV2({ onAdd }: { onAdd: () => void }) {
     </header>
   )
 }
-

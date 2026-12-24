@@ -50,6 +50,20 @@ export interface Database {
           support_count: number
         }[]
       }
+      record_community_visit: {
+        Args: {
+          p_visitor_id: string
+        }
+        Returns: undefined
+      }
+      get_community_activity_stats: {
+        Args: Record<string, never>
+        Returns: {
+          visitors: number
+          wishes: number
+          last_hour: number
+        }[]
+      }
     }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>

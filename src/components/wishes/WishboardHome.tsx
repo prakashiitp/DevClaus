@@ -31,6 +31,8 @@ export default function WishboardHome() {
   const [activeCategory, setActiveCategory] = useState<WishCategory | 'All'>('All')
   const [sortBy, setSortBy] = useState<SortOption>('newest')
   const { activity, loading: activityLoading } = useCommunityActivity()
+  const [currentPage, setCurrentPage] = useState(1)
+  const WISHES_PER_PAGE = 6
 
   const {
     ornaments,
@@ -68,6 +70,12 @@ export default function WishboardHome() {
     : sortedOrnaments.filter(
         (ornament) => categoryForOrnamentType[ornament.type] === activeCategory,
       )
+  const totalPages = Math.ceil(filteredOrnaments.length / WISHES_PER_PAGE)
+
+  const paginatedOrnaments = filteredOrnaments.slice(
+    (currentPage - 1) * WISHES_PER_PAGE,
+    currentPage * WISHES_PER_PAGE,
+  )
 
   const trendingWishes = useMemo(() => {
     return [...ornaments]
@@ -85,7 +93,9 @@ export default function WishboardHome() {
       })
       .slice(0, 3)
   }, [ornaments, counts])
-
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [activeCategory, sortBy])
   useEffect(() => {
     if (loading || ornaments.length === 0) return
 
@@ -339,27 +349,58 @@ export default function WishboardHome() {
               </div>
             </div>
 
-            {loading ? (
-              <div className="wishboard-empty">Loading the latest wishes...</div>
-            ) : ornaments.length === 0 ? (
-              <div className="wishboard-empty">The wall is waiting for its first wish.</div>
-            ) : filteredOrnaments.length === 0 ? (
-              <div className="wishboard-empty">No wishes match this category yet.</div>
-            ) : (
-              <div className="wishboard-grid">
-                {filteredOrnaments.map((ornament) => (
-                  <CommunityWishCard
-                    key={ornament.id}
-                    ornament={ornament}
-                    onOpen={setSelected}
-                    supportCount={counts[ornament.id] ?? 0}
-                    supported={supportedIds.has(ornament.id)}
-                    supporting={supportingIds.has(ornament.id)}
-                    onSupport={supportWish}
-                  />
-                ))}
-              </div>
-            )}
+{loading ? (
+  <div className="wishboard-empty">Loading the latest wishes...</div>
+) : ornaments.length === 0 ? (
+  <div className="wishboard-empty">The wall is waiting for its first wish.</div>
+) : filteredOrnaments.length === 0 ? (
+  <div className="wishboard-empty">No wishes match this category yet.</div>
+) : (
+  <>
+    <div className="wishboard-grid">
+      {paginatedOrnaments.map((ornament) => (
+        <CommunityWishCard
+          key={ornament.id}
+          ornament={ornament}
+          onOpen={setSelected}
+          supportCount={counts[ornament.id] ?? 0}
+          supported={supportedIds.has(ornament.id)}
+          supporting={supportingIds.has(ornament.id)}
+          onSupport={supportWish}
+        />
+      ))}
+    </div>
+        {totalPages > 1 && (
+          <div className="wishboard-pagination">
+            <span>
+              Showing {(currentPage - 1) * WISHES_PER_PAGE + 1}–
+              {Math.min(currentPage * WISHES_PER_PAGE, filteredOrnaments.length)}
+              {' '}of {filteredOrnaments.length} wishes
+            </span>
+    
+            <div>
+              <button
+                type="button"
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((page) => page - 1)}
+              >
+                     Previous
+              </button>
+    
+              <span>{currentPage} / {totalPages}</span>
+    
+              <button
+                type="button"
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((page) => page + 1)}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+      </>
+    )}
           </div>
         </section>
       </main>

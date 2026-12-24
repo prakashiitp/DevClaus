@@ -1333,3 +1333,42 @@ a {
         font-size: 9px;
     }
 }
+
+.wishboard-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font: 11px 'DM Mono', monospace;
+}
+
+.wishboard-pagination>div {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.wishboard-pagination button {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    padding: 9px 13px;
+    cursor: pointer;
+    font: inherit;
+}
+
+.wishboard-pagination button:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+    .wishboard-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

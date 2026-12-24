@@ -31,7 +31,7 @@ export function NavbarV2({ onAdd }: { onAdd: () => void }) {
       <nav className="wishboard-nav" aria-label="Primary navigation">
         <a
           className="wishboard-brand"
-          href="#top"
+          href="#make-a-wish"
           onClick={close}
         >
           <span>DevClaus</span>

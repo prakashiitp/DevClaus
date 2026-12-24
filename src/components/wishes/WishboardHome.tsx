@@ -167,7 +167,7 @@ export default function WishboardHome() {
 
 
   return (
-    <div id="top" className="wishboard-shell">
+    <div id="make-a-wish" className="wishboard-shell">
       <Navbar onAdd={handleAddWish} />
 
 <main>

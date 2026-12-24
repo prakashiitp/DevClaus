@@ -1,5 +1,5 @@
 
-import type { OrnamentType } from './index'
+import type { OrnamentType, WishCategory } from './index'
 
 export interface Database {
   public: {
@@ -11,6 +11,7 @@ export interface Database {
           x_handle: string | null
           message: string
           ornament_type: OrnamentType
+          categories: WishCategory[]
           created_at: string
         }
         Insert: {
@@ -19,6 +20,7 @@ export interface Database {
           x_handle?: string | null
           message: string
           ornament_type: OrnamentType
+          categories?: WishCategory[]
           created_at?: string
         }
         Update: Partial<Database['public']['Tables']['ornaments']['Insert']>

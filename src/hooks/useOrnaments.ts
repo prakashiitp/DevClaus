@@ -2,6 +2,7 @@
 /* oxlint-disable react(set-state-in-effect) -- network synchronization intentionally updates hook state. */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { categoryForOrnamentType } from '../lib/data'
 import type { NewWish, Ornament } from '../types'
 import type { OrnamentRow } from '../types/database'
 
@@ -43,6 +44,10 @@ const toOrnament = (row: OrnamentRow): Ornament => ({
   x: 25 + (positionFromId(row.id, 11) % 52),
   y: 26 + (positionFromId(row.id, 29) % 51),
   type: row.ornament_type,
+  categories:
+    row.categories?.length > 0
+      ? row.categories
+      : [categoryForOrnamentType[row.ornament_type]],
   wish: row.message,
   author: 'Anonymous',
   createdAt: formatRelativeTime(row.created_at),
@@ -139,7 +144,7 @@ export function useOrnaments(): UseOrnamentsResult {
       const response = await client.functions.invoke('submit-wish', {
         body: {
           wish: wish.wish,
-          ornamentType: wish.ornamentType,
+          categories: wish.categories,
         },
       })
 

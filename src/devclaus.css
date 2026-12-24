@@ -1372,3 +1372,32 @@ a {
         flex-direction: column;
     }
 }
+
+
+/* Multiple category chips on community wish cards */
+
+.wishboard-card-top {
+    align-items: flex-start;
+}
+
+.wishboard-card-categories {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.wishboard-card-category {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 4px 8px;
+    border: 1px solid #d7dfd3;
+    background: var(--green-soft);
+    color: var(--green-dark);
+    font: 10px 'DM Mono', monospace;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}

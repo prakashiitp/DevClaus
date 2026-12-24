@@ -11,18 +11,28 @@ const corsHeaders = {
   'Content-Type': 'application/json',
 }
 
+const categoriesSchema = z
+  .array(
+    z.enum(['Build', 'Learn', 'Career', 'Open Source', 'Personal']),
+  )
+  .min(1)
+  .max(5)
+  .refine((categories) => new Set(categories).size === categories.length, {
+    message: 'Duplicate categories are not allowed.',
+  })
+
 const schema = z.object({
   wish: z.string().trim().min(1).max(180),
-  ornamentType: z.enum([
-    'red',
-    'blue',
-    'gold',
-    'gift',
-    'star',
-    'snowflake',
-    'bell',
-  ]),
+  categories: categoriesSchema,
 })
+
+const categoryToOrnamentType: Record<string, string> = {
+  Build: 'red',
+  Learn: 'blue',
+  Career: 'gold',
+  'Open Source': 'gift',
+  Personal: 'star',
+}
 
 const requestLog = new Map<string, number[]>()
 
@@ -106,7 +116,7 @@ Deno.serve(async (request) => {
   if (!parsed.success) {
     return json(
       {
-        error: 'Please check your wish and ornament details.',
+        error: 'Please check your wish and selected categories.',
         issues: parsed.error.flatten(),
       },
       400,
@@ -141,7 +151,9 @@ Deno.serve(async (request) => {
         author_name: 'Anonymous',
         x_handle: null,
         message: parsed.data.wish,
-        ornament_type: parsed.data.ornamentType,
+        categories: parsed.data.categories,
+        ornament_type:
+          categoryToOrnamentType[parsed.data.categories[0]],
       })
       .select('*')
       .single()

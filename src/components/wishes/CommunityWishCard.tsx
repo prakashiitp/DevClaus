@@ -2,7 +2,6 @@
 import { useState } from 'react'
 import { ArrowUpRight, Heart, Share2 } from 'lucide-react'
 import type { Ornament } from '../../types'
-import { categoryForOrnamentType } from '../../lib/data'
 
 interface CommunityWishCardProps {
   ornament: Ornament
@@ -22,8 +21,6 @@ export function CommunityWishCard({
   onSupport,
 }: CommunityWishCardProps) {
   const [supportError, setSupportError] = useState('')
-
-  const category = categoryForOrnamentType[ornament.type]
 
   const wishUrl = `${window.location.origin}${window.location.pathname}#wish-${ornament.id}`
 
@@ -57,7 +54,13 @@ export function CommunityWishCard({
     >
       <div className="wish-card-content">
         <div className="wishboard-card-top">
-          <span className="wishboard-card-category">{category}</span>
+          <div className="wishboard-card-categories">
+            {ornament.categories.map((category) => (
+              <span key={category} className="wishboard-card-category">
+                {category}
+              </span>
+            ))}
+          </div>
 
           <button
             type="button"
@@ -112,8 +115,6 @@ export function CommunityWishCard({
             <span>X</span>
           </a>
         </div>
-
-        
 
         {supportError && (
           <p className="wishboard-support-error" role="alert">

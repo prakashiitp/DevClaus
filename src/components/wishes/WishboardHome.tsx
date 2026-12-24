@@ -4,25 +4,19 @@ import { z } from 'zod'
 import { NavbarV2 as Navbar } from '../layout/NavbarV2'
 import { Modal } from '../ui/Modal'
 import { CommunityWishCard } from './CommunityWishCard'
-import { categoryForOrnamentType, wishCategories, type WishCategory } from '../../lib/data'
+import { wishCategories, type WishCategory } from '../../lib/data'
 import { useOrnaments } from '../../hooks/useOrnaments'
 import { useWishSupports } from '../../hooks/useWishSupports'
 import { useCommunityActivity } from '../../hooks/useCommunityActivity'
-import type { NewWish, Ornament, OrnamentType } from '../../types'
+import type { NewWish, Ornament } from '../../types'
 
 type SortOption = 'newest' | 'oldest' | 'most-liked'
 
-const categoryTypes: Record<WishCategory, OrnamentType> = {
-  Build: 'red',
-  Learn: 'blue',
-  Career: 'gold',
-  'Open Source': 'gift',
-  Personal: 'star',
-}
-
 const schema = z.object({
   wish: z.string().trim().min(1, 'Write a wish before publishing.').max(180, 'Keep your wish under 180 characters.'),
-  category: z.enum(wishCategories),
+  categories: z.array(z.enum(wishCategories))
+    .min(1, 'Select at least one category.')
+    .max(5, 'You can select up to 5 categories.'),
 })
 
 export default function WishboardHome() {
@@ -65,11 +59,11 @@ export default function WishboardHome() {
     })
   }, [ornaments, counts, sortBy])
 
-  const filteredOrnaments = activeCategory === 'All'
-    ? sortedOrnaments
-    : sortedOrnaments.filter(
-        (ornament) => categoryForOrnamentType[ornament.type] === activeCategory,
-      )
+   const filteredOrnaments = activeCategory === 'All'
+     ? sortedOrnaments
+     : sortedOrnaments.filter(
+         (ornament) => ornament.categories.includes(activeCategory),
+       )
   const totalPages = Math.ceil(filteredOrnaments.length / WISHES_PER_PAGE)
 
   const paginatedOrnaments = filteredOrnaments.slice(
@@ -246,7 +240,7 @@ export default function WishboardHome() {
             >
               <div className="wishboard-trending-card-top">
                 <span>0{index + 1}</span>
-                <span>{categoryForOrnamentType[ornament.type]}</span>
+                <span>{ornament.categories.join(' · ')}</span>
               </div>
 
               <button
@@ -468,7 +462,7 @@ function WishComposer({
   onPublished: () => void
 }) {
   const [wish, setWish] = useState('')
-  const [category, setCategory] = useState<WishCategory>('Build')
+  const [categories, setCategories] = useState<WishCategory[]>(['Build'])
   const [error, setError] = useState('')
   const [published, setPublished] = useState(false)
 
@@ -477,7 +471,7 @@ function WishComposer({
 
     const result = schema.safeParse({
       wish,
-      category,
+      categories,
     })
 
     if (!result.success) {
@@ -490,10 +484,11 @@ function WishComposer({
     try {
       await onSubmit({
         wish: result.data.wish,
-        ornamentType: categoryTypes[result.data.category],
+        categories: result.data.categories,
       })
 
       setWish('')
+      setCategories(['Build'])
       setPublished(true)
 
       window.setTimeout(() => {
@@ -540,24 +535,39 @@ function WishComposer({
         {wish.length}/180
       </div>
 
-      <div className="wishboard-field">
-        <label>Category</label>
 
-        <div className="wishboard-categories" role="radiogroup" aria-label="Wish category">
-          {wishCategories.map((item) => (
+    <div className="wishboard-field">
+      <label>Categories (select multiple)</label>
+    
+      <div
+        className="wishboard-categories"
+        role="group"
+        aria-label="Wish categories"
+      >
+        {wishCategories.map((item) => {
+          const isSelected = categories.includes(item)
+    
+          return (
             <button
               key={item}
               type="button"
-              role="radio"
-              aria-checked={category === item}
-              className={category === item ? 'is-selected' : ''}
-              onClick={() => setCategory(item)}
+              aria-pressed={isSelected}
+              className={isSelected ? 'is-selected' : ''}
+              onClick={() => {
+                setCategories((current) =>
+                  isSelected
+                    ? current.filter((category) => category !== item)
+                    : [...current, item],
+                )
+              }}
             >
               {item}
             </button>
-          ))}
-        </div>
+          )
+        })}
       </div>
+    </div>
+
 
       {(error || submitError) && (
         <p className="wishboard-error" id="wish-error" role="alert">

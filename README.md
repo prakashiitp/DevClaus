@@ -164,13 +164,4 @@ Contributions, suggestions, and improvements are welcome.
 
 ---
 
-## Author
-
-**Prakash Kumar Jha**
-
-- GitHub: [@prakashiitp](https://github.com/prakashiitp)
-- X: [@prkxh](https://x.com/prkxh)
-
----
-
 Built with care for everyone making 2027 count.

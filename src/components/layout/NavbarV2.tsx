@@ -1,5 +1,5 @@
 
-import { Menu, X, ArrowUpRight } from 'lucide-react'
+import { Menu, X, ArrowUpRight, Coffee } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 export function NavbarV2({ onAdd }: { onAdd: () => void }) {
@@ -39,11 +39,19 @@ export function NavbarV2({ onAdd }: { onAdd: () => void }) {
         </a>
 
         <span className="wishboard-edition">2027 Edition</span>
-
         <div
           id="wishboard-navigation"
           className={`wishboard-nav-links ${open ? 'is-open' : ''}`}
         >
+        <a
+          href="https://buymeacoffee.com/prakashjha"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bmc-navbar-button"
+        >
+          <Coffee size={14} strokeWidth={2.5} />
+          Buy me a coffee
+        </a>            
           <a href="#community" onClick={close}>
             Community
           </a>
